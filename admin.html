@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Karthikeya's Men's Choice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --neon-blue: #00d4ff;
+            --neon-purple: #b100ff;
+            --neon-pink: #ff006e;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --success: #00ff88;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 50px 40px;
+            border-radius: 15px;
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.2);
+            max-width: 400px;
+            width: 100%;
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-blue);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .admin-container {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--neon-blue);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .admin-logo {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .admin-logout {
+            padding: 10px 20px;
+            background: var(--neon-pink);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .admin-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 110, 0.3);
+        }
+
+        .admin-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-btn {
+            padding: 15px;
+            background: rgba(22, 33, 62, 0.8);
+            border: 2px solid var(--neon-blue);
+            color: var(--text-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .sidebar-btn:hover,
+        .sidebar-btn.active {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(22, 33, 62, 0.8);
+            border: 2px solid var(--neon-blue);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--neon-blue);
+            margin: 15px 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-section {
+            background: rgba(22, 33, 62, 0.8);
+            border: 2px solid var(--neon-blue);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .form-section h3 {
+            color: var(--neon-blue);
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-submit {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-cancel {
+            padding: 12px 30px;
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .items-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background: rgba(15, 52, 96, 0.6);
+            border: 1px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s;
+            animation: slideInCard 0.4s ease;
+        }
+
+        @keyframes slideInCard {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .item-card:hover {
+            background: rgba(15, 52, 96, 0.8);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .item-title {
+            font-weight: 700;
+            color: var(--neon-blue);
+            word-break: break-word;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-delete {
+            background: var(--neon-pink);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-toggle {
+            background: var(--success);
+            color: var(--primary);
+        }
+
+        .btn-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-add {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--success), var(--neon-blue));
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--primary);
+            border: 2px solid var(--neon-blue);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .modal-title {
+            color: var(--neon-blue);
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .item-detail {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--neon-blue);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-right: 5px;
+        }
+
+        .product-image-preview {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .product-image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .sidebar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+
+            .items-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            z-index: 400;
+            animation: slideUp 0.4s ease, slideDown 0.4s ease 2.6s forwards;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+        }
+
+        .item-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title">🔐 ADMIN PANEL</div>
+            <div class="login-subtitle">Karthikeya's Men's Choice Management</div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Access Code</label>
+                    <input type="password" id="accessCode" placeholder="Enter access code" required>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-container" id="adminContainer">
+        <div class="admin-header">
+            <div class="admin-logo">👔 KARTHIKEYA'S - ADMIN</div>
+            <button class="admin-logout" onclick="logout()">🚪 LOGOUT</button>
+        </div>
+
+        <div class="admin-content">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <button class="sidebar-btn active" onclick="switchSection('dashboard')">📊 Dashboard</button>
+                <button class="sidebar-btn" onclick="switchSection('settings')">⚙️ Shop Settings</button>
+                <button class="sidebar-btn" onclick="switchSection('categories')">📁 Categories</button>
+                <button class="sidebar-btn" onclick="switchSection('products')">👕 Products</button>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <h2 style="margin-bottom: 20px; color: var(--neon-blue);">📊 DASHBOARD</h2>
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Products</div>
+                        <div class="stat-number" id="statProducts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Categories</div>
+                        <div class="stat-number" id="statCategories">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">In Stock Items</div>
+                        <div class="stat-number" id="statInStock">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Average Price</div>
+                        <div class="stat-number" id="statAvgPrice">₹0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="section" id="settings">
+                <h2 style="margin-bottom: 20px; color: var(--neon-blue);">⚙️ SHOP SETTINGS</h2>
+                <div class="form-section">
+                    <h3>Shop Information</h3>
+                    <div class="form-group">
+                        <label>Shop Name</label>
+                        <input type="text" id="shopName" value="Karthikeya's Men's Choice">
+                    </div>
+                    <div class="form-group">
+                        <label>Shop Tagline</label>
+                        <input type="text" id="shopTagline" value="The Perfect Fashion Way">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp Number (with country code)</label>
+                        <input type="text" id="shopWhatsapp" value="919030574096" placeholder="919XXXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="shopPhone" value="9030574096">
+                    </div>
+                    <div class="form-group">
+                        <label>Logo URL</label>
+                        <input type="text" id="shopLogo" value="https://via.placeholder.com/100?text=KARTHIKEYAS">
+                    </div>
+                    <button class="btn-submit" onclick="saveSettings()">💾 Save Settings</button>
+                </div>
+            </div>
+
+            <!-- Categories Section -->
+            <div class="section" id="categories">
+                <h2 style="margin-bottom: 20px; color: var(--neon-blue);">📁 CATEGORIES</h2>
+                <button class="btn-add" onclick="openAddCategoryModal()">+ Add Category</button>
+                <div class="items-list" id="categoriesList"></div>
+            </div>
+
+            <!-- Products Section -->
+            <div class="section" id="products">
+                <h2 style="margin-bottom: 20px; color: var(--neon-blue);">👕 PRODUCTS</h2>
+                <button class="btn-add" onclick="openAddProductModal()">+ Add Product</button>
+                <div class="items-list" id="productsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal" id="addCategoryModal">
+        <div class="modal-content">
+            <div class="modal-title">➕ Add Category</div>
+            <div class="form-group">
+                <label>Category Name</label>
+                <input type="text" id="categoryName" placeholder="e.g., T-Shirts">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-submit" onclick="addCategory()">Add</button>
+                <button class="btn-cancel" onclick="closeModal('addCategoryModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-title">➕ Add Product</div>
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" id="productName" placeholder="e.g., Premium Cotton Shirt">
+            </div>
+            <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" id="productPrice" placeholder="1299">
+            </div>
+            <div class="form-group">
+                <label>Original Price (₹)</label>
+                <input type="number" id="productOriginalPrice" placeholder="1699">
+            </div>
+            <div class="form-group">
+                <label>Image URL</label>
+                <input type="text" id="productImage" placeholder="https://...">
+                <div class="product-image-preview" id="productImagePreview"></div>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="productCategory"></select>
+            </div>
+            <div class="form-group">
+                <label>Sizes (comma-separated, e.g., S,M,L,XL,XXL)</label>
+                <input type="text" id="productSizes" placeholder="S,M,L,XL,XXL">
+            </div>
+            <div class="form-group">
+                <label>Is New Product?</label>
+                <select id="productIsNew">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>In Stock?</label>
+                <select id="productInStock">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-submit" onclick="addProduct()">Add Product</button>
+                <button class="btn-cancel" onclick="closeModal('addProductModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin configuration
+        const ADMIN_PASSWORD = '1234'; // Simple password for demo
+        const shopSettings = {
+            name: 'Karthikeya\'s Men\'s Choice',
+            tagline: 'The Perfect Fashion Way',
+            whatsapp: '919030574096',
+            phone: '9030574096',
+            logo: 'https://via.placeholder.com/100?text=KARTHIKEYAS'
+        };
+
+        const defaultCategories = [
+            'All Products',
+            'Shirts',
+            'T-Shirts',
+            'Jeans',
+            'Casual Wear',
+            'Formal Wear'
+        ];
+
+        const defaultProducts = [
+            {
+                id: 1,
+                name: 'Premium Cotton Shirt',
+                price: 1299,
+                originalPrice: 1699,
+                category: 'Shirts',
+                image: 'https://images.unsplash.com/photo-1596215377873-46b2fe0cc3d8?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: true
+            },
+            {
+                id: 2,
+                name: 'Stylish Casual T-Shirt',
+                price: 599,
+                originalPrice: 799,
+                category: 'T-Shirts',
+                image: 'https://images.unsplash.com/photo-1587970066589-d37f7e3fcffa?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: true
+            },
+            {
+                id: 3,
+                name: 'Blue Denim Jeans',
+                price: 1699,
+                originalPrice: 2299,
+                category: 'Jeans',
+                image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=400&h=400&fit=crop',
+                sizes: ['28', '30', '32', '34', '36'],
+                inStock: true,
+                isNew: false
+            },
+            {
+                id: 4,
+                name: 'Casual Polo Shirt',
+                price: 899,
+                originalPrice: 1199,
+                category: 'Casual Wear',
+                image: 'https://images.unsplash.com/photo-1577991403520-beaae6c18acb?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: false
+            },
+            {
+                id: 5,
+                name: 'Formal Business Shirt',
+                price: 1899,
+                originalPrice: 2499,
+                category: 'Formal Wear',
+                image: 'https://images.unsplash.com/photo-1596215377873-46b2fe0cc3d8?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: true
+            },
+            {
+                id: 6,
+                name: 'Black Casual Jeans',
+                price: 1599,
+                originalPrice: 1999,
+                category: 'Jeans',
+                image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=400&h=400&fit=crop',
+                sizes: ['28', '30', '32', '34', '36'],
+                inStock: false,
+                isNew: false
+            },
+            {
+                id: 7,
+                name: 'Striped Casual Shirt',
+                price: 799,
+                originalPrice: 1099,
+                category: 'Casual Wear',
+                image: 'https://images.unsplash.com/photo-1596215377873-46b2fe0cc3d8?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: false
+            },
+            {
+                id: 8,
+                name: 'Premium Formal Blazer',
+                price: 3499,
+                originalPrice: 4999,
+                category: 'Formal Wear',
+                image: 'https://images.unsplash.com/photo-1591047990052-9ef584b6c644?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: true
+            },
+            {
+                id: 9,
+                name: 'Cotton V-Neck T-Shirt',
+                price: 549,
+                originalPrice: 749,
+                category: 'T-Shirts',
+                image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: false
+            },
+            {
+                id: 10,
+                name: 'Slim Fit White Shirt',
+                price: 1199,
+                originalPrice: 1599,
+                category: 'Shirts',
+                image: 'https://images.unsplash.com/photo-1596215377873-46b2fe0cc3d8?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: false
+            },
+            {
+                id: 11,
+                name: 'Khaki Casual Trousers',
+                price: 999,
+                originalPrice: 1299,
+                category: 'Casual Wear',
+                image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=400&h=400&fit=crop',
+                sizes: ['28', '30', '32', '34', '36'],
+                inStock: true,
+                isNew: true
+            },
+            {
+                id: 12,
+                name: 'Executive Formal Shirt',
+                price: 1699,
+                originalPrice: 2199,
+                category: 'Formal Wear',
+                image: 'https://images.unsplash.com/photo-1596215377873-46b2fe0cc3d8?w=400&h=400&fit=crop',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                inStock: true,
+                isNew: false
+            }
+        ];
+
+        let categories = [];
+        let products = [];
+
+        // Initialize
+        function init() {
+            loadDataFromLocalStorage();
+            updateProductCategorySelect();
+            updateAllUI();
+        }
+
+        function loadDataFromLocalStorage() {
+            const storedProducts = localStorage.getItem('karthikeya_products');
+            const storedCategories = localStorage.getItem('karthikeya_categories');
+            const storedSettings = localStorage.getItem('karthikeya_settings');
+
+            if (storedProducts) {
+                products = JSON.parse(storedProducts);
+            } else {
+                products = JSON.parse(JSON.stringify(defaultProducts));
+                localStorage.setItem('karthikeya_products', JSON.stringify(products));
+            }
+
+            if (storedCategories) {
+                categories = JSON.parse(storedCategories);
+            } else {
+                categories = JSON.parse(JSON.stringify(defaultCategories));
+                localStorage.setItem('karthikeya_categories', JSON.stringify(categories));
+            }
+
+            if (storedSettings) {
+                Object.assign(shopSettings, JSON.parse(storedSettings));
+            }
+
+            updateSettingsUI();
+        }
+
+        function updateSettingsUI() {
+            document.getElementById('shopName').value = shopSettings.name;
+            document.getElementById('shopTagline').value = shopSettings.tagline;
+            document.getElementById('shopWhatsapp').value = shopSettings.whatsapp;
+            document.getElementById('shopPhone').value = shopSettings.phone;
+            document.getElementById('shopLogo').value = shopSettings.logo;
+        }
+
+        function saveSettings() {
+            shopSettings.name = document.getElementById('shopName').value;
+            shopSettings.tagline = document.getElementById('shopTagline').value;
+            shopSettings.whatsapp = document.getElementById('shopWhatsapp').value;
+            shopSettings.phone = document.getElementById('shopPhone').value;
+            shopSettings.logo = document.getElementById('shopLogo').value;
+
+            localStorage.setItem('karthikeya_settings', JSON.stringify(shopSettings));
+            showToast('✓ Settings saved successfully!');
+        }
+
+        function updateProductCategorySelect() {
+            const select = document.getElementById('productCategory');
+            select.innerHTML = categories.filter(c => c !== 'All Products').map(cat => 
+                `<option value="${cat}">${cat}</option>`
+            ).join('');
+        }
+
+        function openAddCategoryModal() {
+            document.getElementById('categoryName').value = '';
+            openModal('addCategoryModal');
+        }
+
+        function addCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            if (!name) {
+                showToast('❌ Please enter a category name');
+                return;
+            }
+
+            if (categories.includes(name)) {
+                showToast('❌ Category already exists');
+                return;
+            }
+
+            categories.push(name);
+            localStorage.setItem('karthikeya_categories', JSON.stringify(categories));
+            updateProductCategorySelect();
+            updateAllUI();
+            closeModal('addCategoryModal');
+            showToast('✓ Category added successfully!');
+        }
+
+        function deleteCategory(name) {
+            if (name === 'All Products') {
+                showToast('❌ Cannot delete default category');
+                return;
+            }
+
+            if (!confirm(`Delete category "${name}"?`)) return;
+
+            categories = categories.filter(c => c !== name);
+            localStorage.setItem('karthikeya_categories', JSON.stringify(categories));
+            updateProductCategorySelect();
+            updateAllUI();
+            showToast('✓ Category deleted!');
+        }
+
+        function openAddProductModal() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productOriginalPrice').value = '';
+            document.getElementById('productImage').value = '';
+            document.getElementById('productSizes').value = 'S,M,L,XL,XXL';
+            document.getElementById('productIsNew').value = 'true';
+            document.getElementById('productInStock').value = 'true';
+            document.getElementById('productImagePreview').innerHTML = '';
+            updateProductCategorySelect();
+            openModal('addProductModal');
+        }
+
+        function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const price = parseInt(document.getElementById('productPrice').value);
+            const originalPrice = parseInt(document.getElementById('productOriginalPrice').value);
+            const image = document.getElementById('productImage').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const sizesStr = document.getElementById('productSizes').value.trim();
+            const isNew = document.getElementById('productIsNew').value === 'true';
+            const inStock = document.getElementById('productInStock').value === 'true';
+
+            if (!name || !price || !originalPrice || !image || !sizesStr) {
+                showToast('❌ Please fill all required fields');
+                return;
+            }
+
+            const sizes = sizesStr.split(',').map(s => s.trim());
+            const newProduct = {
+                id: Date.now(),
+                name,
+                price,
+                originalPrice,
+                category,
+                image,
+                sizes,
+                inStock,
+                isNew
+            };
+
+            products.push(newProduct);
+            localStorage.setItem('karthikeya_products', JSON.stringify(products));
+            updateAllUI();
+            closeModal('addProductModal');
+            showToast('✓ Product added successfully!');
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Delete this product?')) return;
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('karthikeya_products', JSON.stringify(products));
+            updateAllUI();
+            showToast('✓ Product deleted!');
+        }
+
+        function toggleProductStock(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                product.inStock = !product.inStock;
+                localStorage.setItem('karthikeya_products', JSON.stringify(products));
+                updateAllUI();
+                showToast(`✓ Stock status updated!`);
+            }
+        }
+
+        function updateAllUI() {
+            renderCategories();
+            renderProducts();
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const inStock = products.filter(p => p.inStock).length;
+            const avgPrice = products.length > 0 
+                ? Math.round(products.reduce((sum, p) => sum + p.price, 0) / products.length)
+                : 0;
+
+            document.getElementById('statProducts').textContent = products.length;
+            document.getElementById('statCategories').textContent = categories.filter(c => c !== 'All Products').length;
+            document.getElementById('statInStock').textContent = inStock;
+            document.getElementById('statAvgPrice').textContent = '₹' + avgPrice;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesList');
+            const cats = categories.filter(c => c !== 'All Products');
+
+            if (cats.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No categories yet</p></div>';
+                return;
+            }
+
+            container.innerHTML = cats.map(cat => `
+                <div class="item-card">
+                    <div class="item-header">
+                        <div class="item-title">📁 ${cat}</div>
+                        <div class="item-actions">
+                            <button class="btn-small btn-delete" onclick="deleteCategory('${cat}')">Delete</button>
+                        </div>
+                    </div>
+                    <div class="item-detail">Products: ${products.filter(p => p.category === cat).length}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+
+            if (products.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No products yet</p></div>';
+                return;
+            }
+
+            container.innerHTML = products.map(product => `
+                <div class="item-card">
+                    <div class="item-image">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/300?text=${encodeURIComponent(product.name)}'">
+                    </div>
+                    <div class="item-header">
+                        <div style="flex: 1;">
+                            <div class="item-title">${product.name}</div>
+                            <div class="item-detail">₹${product.price} <span class="tag">${product.category}</span> ${product.isNew ? '<span class="tag">NEW</span>' : ''}</div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-small btn-toggle" onclick="toggleProductStock(${product.id})">
+                                ${product.inStock ? '✓ IN' : '✕ OUT'}
+                            </button>
+                            <button class="btn-small btn-delete" onclick="deleteProduct(${product.id})">Delete</button>
+                        </div>
+                    </div>
+                    <div class="item-detail">Sizes: ${product.sizes.join(', ')}</div>
+                </div>
+            `).join('');
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Navigation
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Auth
+        function handleLogin(event) {
+            event.preventDefault();
+            const code = document.getElementById('accessCode').value;
+            if (code === ADMIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminContainer').style.display = 'block';
+                init();
+            } else {
+                showToast('❌ Invalid access code');
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('adminContainer').style.display = 'none';
+                document.getElementById('accessCode').value = '';
+            }
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Image preview
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageInput = document.getElementById('productImage');
+            if (imageInput) {
+                imageInput.addEventListener('input', function() {
+                    const preview = document.getElementById('productImagePreview');
+                    if (this.value) {
+                        preview.innerHTML = `<img src="${this.value}" onerror="this.src='https://via.placeholder.com/300?text=Invalid+Image'">`;
+                    } else {
+                        preview.innerHTML = '';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
